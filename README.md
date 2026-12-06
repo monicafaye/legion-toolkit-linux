@@ -1,6 +1,36 @@
-# Legion Toolkit for Linux
+<p align="center">
+  <img src="packaging/icons/logo.png" alt="Legion Toolkit for Linux logo" width="128">
+</p>
 
-Legion Toolkit for Linux controls Lenovo Legion and LOQ laptops on Linux. It includes the `legiond` background daemon, the `legionctl` command line tool, the `legion-toolkit` COSMIC desktop app, and the `legion-toolkit-applet` COSMIC panel applet.
+<h1 align="center">Legion Toolkit for Linux</h1>
+
+<p align="center">
+  Control Lenovo Legion and LOQ laptops on Linux with a background daemon, command line tool, COSMIC desktop app, and COSMIC panel applet.
+</p>
+
+## Install
+
+Download prebuilt packages from the [Releases](https://github.com/monicafaye/legion-toolkit-linux/releases/latest) page.
+
+### Pop!_OS, Ubuntu, or Debian
+
+Download the `.deb` package, double-click it to install through your software center, or install it from a terminal:
+
+```bash
+sudo apt install ./legion-toolkit-linux_*_amd64.deb
+```
+
+### Other Linux distributions
+
+Download the full `.tar.gz` bundle, or download the `-cli.tar.gz` bundle if you do not use the COSMIC desktop and only want `legiond` and `legionctl`. Extract the archive and run the installer:
+
+```bash
+tar -xzf legion-toolkit-linux-v*.tar.gz
+cd legion-toolkit-linux-v*
+sudo ./install.sh
+```
+
+Both installation methods install the binaries, desktop entries, icons, udev rules, and `legiond.service`. They also create the `legion` group, add your user to it, and start `legiond.service` so the desktop app, panel applet, and `legionctl` can change hardware settings without prompting for `sudo`.
 
 ## What it controls
 
@@ -14,53 +44,7 @@ The daemon prefers upstream Linux kernel drivers and falls back to the `legion_l
 - **Live telemetry.** Read CPU temperature, GPU temperature, APU power, dual fan speeds, battery charge and health, and NVIDIA GPU metrics from kernel hwmon drivers, `/sys/class/power_supply`, and `nvidia-smi`.
 - **Automation rules.** Apply power modes, battery modes, hardware toggles, or custom limits on AC power changes, battery percentage thresholds, process start or stop, and local time windows.
 
-## Requirements
-
-- Linux with systemd.
-- A Lenovo Legion or LOQ laptop with upstream Lenovo kernel drivers loaded. Install the [LenovoLegionLinux](https://github.com/johnfanv2/LenovoLegionLinux) `legion_laptop` module if you want Rapid Charge, GPU working mode, Windows Key lock, or Fan Full Speed.
-- Rust and Cargo to build from source. Install them from [rustup.rs](https://rustup.rs) if your distribution does not ship a recent Rust toolchain.
-
-### Extra packages for the COSMIC desktop app
-
-If you only want the daemon and `legionctl`, skip this step. To build the COSMIC desktop app and panel applet on Pop!_OS, Ubuntu, or Debian, install these libraries first:
-
-```bash
-sudo apt update
-sudo apt install -y \
-  build-essential \
-  pkg-config \
-  libssl-dev \
-  libvulkan-dev \
-  libfontconfig1-dev \
-  libfreetype6-dev \
-  libwayland-dev \
-  libxkbcommon-dev \
-  libxkbcommon-x11-dev
-```
-
-## Install
-
-Clone the repository and build the release binaries:
-
-```bash
-git clone https://github.com/monicafaye/legion-toolkit-linux.git
-cd legion-toolkit-linux
-cargo build --release
-```
-
-If you do not use the COSMIC desktop and only want the daemon and command line tool, build those two crates instead:
-
-```bash
-cargo build --release -p legiond -p legion-cli
-```
-
-Install the binaries, desktop entries, icons, udev rules, and systemd service:
-
-```bash
-sudo ./packaging/install.sh
-```
-
-`install.sh` copies the compiled binaries into `/usr/local/bin`, creates the `legion` system group, adds your user to that group, and enables `legiond.service`. The daemon runs in the background so the desktop app, panel applet, and `legionctl` can change hardware settings without prompting for `sudo`.
+Install the [LenovoLegionLinux](https://github.com/johnfanv2/LenovoLegionLinux) `legion_laptop` kernel module if you want Rapid Charge, GPU working mode, Windows Key lock, or Fan Full Speed on laptops where upstream kernel drivers do not expose them.
 
 ## Desktop app and COSMIC panel applet
 
@@ -130,28 +114,21 @@ Add `--json` to any `legionctl` command for JSON output.
 
 ## Uninstall
 
-Stop the daemon and remove the installed files:
+On Pop!_OS, Ubuntu, or Debian when installed from the `.deb` package:
 
 ```bash
-sudo systemctl disable --now legiond.service
-sudo rm -f \
-  /etc/systemd/system/legiond.service \
-  /etc/udev/rules.d/99-legion-toolkit.rules \
-  /usr/local/bin/legiond \
-  /usr/local/bin/legionctl \
-  /usr/local/bin/legion-toolkit \
-  /usr/local/bin/legion-toolkit-applet \
-  /usr/share/applications/io.github.legion_toolkit.LegionToolkit.desktop \
-  /usr/share/applications/io.github.legion_toolkit.LegionToolkitApplet.desktop \
-  /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit.svg \
-  /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit-symbolic.svg
-sudo systemctl daemon-reload
-sudo udevadm control --reload-rules
+sudo apt remove legion-toolkit-linux
+```
+
+When installed from a `.tar.gz` bundle, run `sudo ./uninstall.sh` from the extracted folder. When installed from a source checkout, run:
+
+```bash
+sudo ./packaging/uninstall.sh
 ```
 
 Remove `/etc/legion-toolkit` and `~/.config/cosmic/io.github.legion_toolkit.LegionToolkit` if you do not want to keep saved rules and settings.
 
-## Development
+## Build from source and development
 
 The Cargo workspace contains four crates:
 
@@ -160,12 +137,36 @@ The Cargo workspace contains four crates:
 - `crates/legion-cli` builds `legionctl`.
 - `crates/legion-gui` builds `legion-toolkit` and `legion-toolkit-applet` on `libcosmic`.
 
-Run tests and lints across the workspace:
+Building `legion-core`, `legiond`, and `legion-cli` needs only Rust and Cargo from [rustup.rs](https://rustup.rs). Building `legion-gui` on Pop!_OS, Ubuntu, or Debian also needs these development packages:
+
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential \
+  pkg-config \
+  libssl-dev \
+  libvulkan-dev \
+  libfontconfig1-dev \
+  libfreetype6-dev \
+  libwayland-dev \
+  libxkbcommon-dev \
+  libxkbcommon-x11-dev
+```
+
+Build, test, and package locally:
 
 ```bash
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
+cargo build --release
+./packaging/package.sh
+```
+
+Install from a local source build:
+
+```bash
+sudo ./packaging/install.sh
 ```
 
 ## License

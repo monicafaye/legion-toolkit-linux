@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-BIN_DIR="$ROOT_DIR/target/release"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [[ -d "$SCRIPT_DIR/packaging" ]]; then
+  ROOT_DIR="$SCRIPT_DIR"
+else
+  ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+fi
+
+if [[ -x "$ROOT_DIR/bin/legiond" ]]; then
+  BIN_DIR="$ROOT_DIR/bin"
+elif [[ -x "$ROOT_DIR/target/release/legiond" ]]; then
+  BIN_DIR="$ROOT_DIR/target/release"
+else
+  echo "Could not find compiled legiond binary in $ROOT_DIR/bin or $ROOT_DIR/target/release." >&2
+  echo "Download a release bundle or run 'cargo build --release' first." >&2
+  exit 1
+fi
 
 if [[ $EUID -ne 0 ]]; then
   echo "Run with sudo: sudo $0" >&2
@@ -31,10 +45,15 @@ if [[ -x "$BIN_DIR/legion-toolkit-applet" ]]; then
   installed+=("COSMIC panel applet")
 fi
 
-install -Dm644 "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit.svg" \
-  /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit.svg
-install -Dm644 "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit-symbolic.svg" \
-  /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit-symbolic.svg
+if [[ -f "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit.svg" ]]; then
+  install -Dm644 "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit.svg" \
+    /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit.svg
+fi
+
+if [[ -f "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit-symbolic.svg" ]]; then
+  install -Dm644 "$ROOT_DIR/packaging/icons/io.github.legion_toolkit.LegionToolkit-symbolic.svg" \
+    /usr/share/icons/hicolor/scalable/apps/io.github.legion_toolkit.LegionToolkit-symbolic.svg
+fi
 
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
