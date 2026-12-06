@@ -1,0 +1,21 @@
+[Unit]
+Description=Lenovo Legion Toolkit Linux Daemon
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/legiond --socket /run/legion-toolkit/legiond.sock --config /etc/legion-toolkit/automation.toml
+RuntimeDirectory=legion-toolkit
+RuntimeDirectoryMode=0755
+ConfigurationDirectory=legion-toolkit
+ConfigurationDirectoryMode=0755
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+LockPersonality=yes
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Legion Toolkit Applet
+Comment=Quick Lenovo Legion power mode, telemetry, and toggle controls for the COSMIC panel
+Exec=/usr/local/bin/legion-toolkit-applet
+Icon=io.github.legion_toolkit.LegionToolkit-symbolic
+StartupWMClass=io.github.legion_toolkit.LegionToolkitApplet
+Terminal=false
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto
+Categories=System;Settings;HardwareSettings;
+Keywords=lenovo;legion;loq;power;fan;battery;gpu;cosmic;applet;

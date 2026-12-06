@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Legion Toolkit
+Comment=Control Lenovo Legion and LOQ power, battery, GPU, toggles, and automation
+Exec=/usr/local/bin/legion-toolkit
+Icon=io.github.legion_toolkit.LegionToolkit
+StartupWMClass=io.github.legion_toolkit.LegionToolkit
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=lenovo;legion;loq;power;fan;battery;gpu;cosmic;

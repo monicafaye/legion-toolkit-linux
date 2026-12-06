@@ -1,0 +1,2 @@
+# Optional udev rules for non-root access to Lenovo Legion RGB hidraw devices (ITE 048d)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="048d", MODE="0660", TAG+="uaccess"

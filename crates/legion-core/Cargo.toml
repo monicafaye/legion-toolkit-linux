@@ -1,0 +1,18 @@
+[package]
+name = "legion-core"
+description = "Hardware backend, sensor readers, automation evaluator, and IPC types for Lenovo Legion laptops on Linux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+dirs.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
